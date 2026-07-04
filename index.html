@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nguyễn Duy Tuấn — Portfolio</title>
+
+<!-- Fonts: Baloo 2 (bold rounded display, anime title feel) + Zen Maru Gothic (soft Japanese-style rounded body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* ============================================================
+   DESIGN TOKENS — "Neon Sakura Night" anime palette
+   Background: deep night purple  #150822 -> #1f0f3a
+   Pop colors: Sakura Pink #ff2e9a | Electric Cyan #29e0ff
+               Sunflower Yellow #ffd23f | Grape Purple #a45bff
+   Ink (comic outline): #0d0518
+   ============================================================ */
+:root{
+  --bg: #150822;
+  --bg2: #1f0f3a;
+  --panel: rgba(255,255,255,0.04);
+  --ink: #0d0518;
+  --pink: #ff2e9a;
+  --cyan: #29e0ff;
+  --yellow: #ffd23f;
+  --purple: #a45bff;
+  --text: #fdf6ff;
+  --muted: #c3b3dc;
+  --grad-hero: linear-gradient(100deg, var(--pink), var(--purple) 55%, var(--cyan));
+  --radius: 16px;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+
+body{
+  background:
+    radial-gradient(ellipse at 30% -10%, rgba(255,46,154,0.18), transparent 45%),
+    radial-gradient(ellipse at 80% 10%, rgba(41,224,255,0.14), transparent 40%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+  color: var(--text);
+  font-family:'Zen Maru Gothic', sans-serif;
+  font-weight:400;
+  overflow-x:hidden;
+  position:relative;
+}
+
+::selection{ background: var(--pink); color:#fff; }
+::-webkit-scrollbar{ width:8px; }
+::-webkit-scrollbar-track{ background: var(--bg); }
+::-webkit-scrollbar-thumb{ background: var(--pink); border-radius:10px; }
+
+h1,h2,h3,h4{ font-family:'Baloo 2', sans-serif; font-weight:800; }
+a{ color:inherit; text-decoration:none; }
+
+.jp{ font-family:'Zen Maru Gothic', sans-serif; font-weight:500; }
+
+/* Comic-outline text (pop art style headline) */
+.pop-text{
+  background: var(--grad-hero);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+}
+
+.eyebrow-bubble{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  font-size:0.85rem; letter-spacing:0.02em;
+  color: var(--ink);
+  background: var(--yellow);
+  padding:10px 22px;
+  border-radius:100px;
+  border:3px solid var(--ink);
+  position:relative;
+  margin-bottom:24px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.eyebrow-bubble::after{
+  content:'';
+  position:absolute; left:50%; bottom:-14px; transform:translateX(-50%);
+  border:8px solid transparent;
+  border-top-color: var(--ink);
+}
+.eyebrow-bubble::before{
+  content:'';
+  position:absolute; left:50%; bottom:-10px; transform:translateX(-50%);
+  border:6px solid transparent;
+  border-top-color: var(--yellow);
+  z-index:1;
+}
+
+.section-eyebrow{
+  display:inline-block;
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  font-size:0.8rem; letter-spacing:0.05em;
+  color: var(--ink);
+  background: var(--cyan);
+  padding:6px 18px;
+  border-radius:8px;
+  border:2.5px solid var(--ink);
+  transform: rotate(-2deg);
+  margin-bottom:18px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader{
+  position:fixed; inset:0; z-index:9999;
+  background: var(--bg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:20px;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loader.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+.loader-star{
+  font-size:2.6rem; color: var(--pink);
+  animation: spinPulse 1s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px var(--pink));
+}
+@keyframes spinPulse{
+  0%,100%{ transform: scale(1) rotate(0deg); }
+  50%{ transform: scale(1.25) rotate(180deg); }
+}
+.loader-text{
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  font-size:0.95rem; letter-spacing:0.05em; color: var(--muted);
+}
+
+/* ============================================================
+   BACKGROUND FX — falling sakura petals + starry twinkle
+   ============================================================ */
+#bg-canvas{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+.stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+.stars i{
+  position:absolute; color: var(--yellow);
+  animation: twinkle 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px var(--yellow));
+}
+@keyframes twinkle{ 0%,100%{ opacity:0.15; transform:scale(0.8); } 50%{ opacity:1; transform:scale(1.1); } }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap{ position:relative; z-index:2; }
+section{ padding:140px 8vw; position:relative; }
+@media(max-width:768px){ section{ padding:90px 6vw; } }
+
+.section-head{ max-width:640px; margin-bottom:56px; }
+.section-head.center{ margin-left:auto; margin-right:auto; text-align:center; }
+.section-head h2{ font-size: clamp(1.9rem, 4vw, 2.7rem); }
+.section-head p{ color: var(--muted); margin-top:10px; font-size:1rem; line-height:1.7; }
+
+.reveal{ opacity:0; transform: translateY(28px) scale(0.98); transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1); }
+.reveal.visible{ opacity:1; transform: translateY(0) scale(1); }
+
+/* Comic panel card base: bold outline + halftone corner + pop shadow */
+.panel{
+  background: rgba(255,255,255,0.045);
+  border:3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 rgba(13,5,24,0.55);
+  position:relative;
+  overflow:hidden;
+}
+.panel::after{
+  content:'';
+  position:absolute; top:0; right:0; width:70px; height:70px;
+  background-image: radial-gradient(var(--ink) 1.4px, transparent 1.4px);
+  background-size:9px 9px;
+  opacity:0.25;
+  pointer-events:none;
+}
+
+/* ============================================================
+   SIDE NAV
+   ============================================================ */
+#side-nav{ position:fixed; right:26px; top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; gap:16px; }
+#side-nav a{
+  width:14px; height:14px; border-radius:50%;
+  background: transparent; border:2px solid var(--muted);
+  position:relative; transition: all 0.3s ease;
+}
+#side-nav a.active{ background: var(--pink); border-color: var(--pink); box-shadow:0 0 12px var(--pink); transform:scale(1.2); }
+#side-nav a span{
+  position:absolute; right:24px; top:50%; transform:translateY(-50%);
+  font-family:'Baloo 2', sans-serif; font-size:0.72rem; color:var(--text);
+  background: var(--ink); padding:4px 10px; border-radius:6px;
+  white-space:nowrap; opacity:0; transition:opacity 0.25s;
+}
+#side-nav a:hover span{ opacity:1; }
+@media(max-width:900px){ #side-nav{ display:none; } }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding-top:110px;
+}
+
+.avatar-wrap{ position:relative; width:170px; height:170px; margin-bottom:14px; }
+.burst{
+  position:absolute; inset:-40px;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255,210,63,0.25) 0deg 4deg, transparent 4deg 16deg);
+  border-radius:50%;
+  animation: rotateBurst 24s linear infinite;
+  z-index:-1;
+}
+@keyframes rotateBurst{ to{ transform: rotate(360deg); } }
+
+.avatar{
+  width:170px; height:170px; border-radius:50%;
+  background: var(--grad-hero);
+  border:4px solid var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Baloo 2', sans-serif; font-size:2.6rem; font-weight:800; color:#fff;
+  box-shadow: 0 0 0 6px rgba(255,46,154,0.15), 6px 6px 0 var(--ink);
+  overflow:hidden;
+}
+.avatar img{ width:100%; height:100%; object-fit:cover; }
+
+.hero .jp-sub{
+  font-family:'Zen Maru Gothic', sans-serif; font-weight:700;
+  color: var(--cyan); letter-spacing:0.15em; font-size:0.95rem;
+  margin-bottom:6px;
+}
+
+.hero h1{
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  line-height:1.05;
+}
+
+.hero .role{
+  margin-top:18px;
+  font-family:'Zen Maru Gothic', sans-serif; font-weight:700;
+  font-size: clamp(1rem, 2.4vw, 1.3rem);
+  color: var(--muted);
+  min-height:1.6em;
+}
+.hero .role .cursor{ display:inline-block; width:3px; background: var(--pink); margin-left:2px; animation: blink 0.9s step-end infinite; }
+@keyframes blink{ 50%{ opacity:0; } }
+
+.hero-cta{ margin-top:40px; display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+
+.btn{
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  font-size:0.95rem; padding:15px 32px;
+  border-radius:100px;
+  cursor:pointer;
+  border:3px solid var(--ink);
+  background: var(--text);
+  color: var(--ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display:inline-flex; align-items:center; gap:10px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.btn:hover{ transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
+.btn:active{ transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn.primary{ background: var(--pink); color:#fff; }
+
+.scroll-indicator{
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  color: var(--muted);
+  font-family:'Baloo 2', sans-serif; font-size:0.75rem; letter-spacing:0.1em;
+  animation: floatY 2.2s ease-in-out infinite;
+}
+.scroll-indicator i{ font-size:1.2rem; color: var(--pink); }
+@keyframes floatY{ 0%,100%{ transform: translate(-50%,0); } 50%{ transform: translate(-50%,8px); } }
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:50px; align-items:start; }
+@media(max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+
+.about-text{ padding:30px; }
+.about-text p{ color: var(--muted); line-height:1.85; font-size:1rem; margin-bottom:16px; }
+.about-text strong{ color: var(--text); font-weight:700; }
+
+.skill-tags{ display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.skill-tag{
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  font-size:0.78rem; padding:8px 16px; border-radius:100px;
+  border:2.5px solid var(--ink);
+  background: var(--cyan); color: var(--ink);
+  transform: rotate(-1deg);
+  transition: all 0.25s ease;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.skill-tag:nth-child(2n){ background: var(--yellow); transform: rotate(1.5deg); }
+.skill-tag:nth-child(3n){ background: var(--pink); color:#fff; transform: rotate(-1.5deg); }
+.skill-tag:hover{ transform: translateY(-3px) rotate(0deg); }
+
+.skill-bars{ display:flex; flex-direction:column; gap:20px; padding:30px; }
+.skill-bar-item .top{ display:flex; justify-content:space-between; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:0.88rem; margin-bottom:8px; }
+.skill-bar-item .top span:last-child{ color:var(--pink); }
+.bar-track{ height:14px; border-radius:100px; background: rgba(255,255,255,0.08); border:2px solid var(--ink); overflow:hidden; }
+.bar-fill{ height:100%; background: var(--grad-hero); width:0%; transition: width 1.4s cubic-bezier(.2,.8,.2,1); border-radius:100px; }
+
+/* ============================================================
+   SOCIAL LINKS
+   ============================================================ */
+.social-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:20px; }
+.social-card{
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  padding:26px 14px; text-align:center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor:pointer;
+}
+.social-card i{
+  font-size:1.5rem; width:54px; height:54px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--sc, var(--pink)); color:#fff;
+  border:2.5px solid var(--ink);
+}
+.social-card span{ font-family:'Baloo 2', sans-serif; font-weight:700; font-size:0.85rem; color: var(--text); }
+.social-card:hover{ transform: translate(-3px,-3px) rotate(-2deg); box-shadow: 8px 8px 0 rgba(13,5,24,0.6); }
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.project-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:28px; }
+.project-card{ transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.project-card:hover{ transform: translate(-3px,-3px); box-shadow: 9px 9px 0 rgba(13,5,24,0.6); }
+.project-thumb{
+  height:180px; position:relative; overflow:hidden;
+  background: var(--thumb, var(--grad-hero));
+  display:flex; align-items:center; justify-content:center;
+  border-bottom:3px solid var(--ink);
+}
+.project-thumb i{ font-size:2.6rem; color:#fff; filter: drop-shadow(3px 3px 0 rgba(13,5,24,0.4)); transition: transform 0.4s ease; }
+.project-card:hover .project-thumb i{ transform: scale(1.15) rotate(-6deg); }
+.project-body{ padding:22px 24px 26px; }
+.project-body h3{ font-size:1.2rem; margin-bottom:8px; }
+.project-body p{ color: var(--muted); font-size:0.9rem; line-height:1.6; margin-bottom:16px; }
+.project-tags{ display:flex; gap:8px; flex-wrap:wrap; }
+.project-tags span{
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  font-size:0.68rem; color: var(--ink); background: var(--yellow);
+  padding:4px 10px; border-radius:100px; border:1.5px solid var(--ink);
+}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact-box{ padding:48px; display:grid; grid-template-columns: 1fr 1fr; gap:48px; }
+@media(max-width:800px){ .contact-box{ grid-template-columns:1fr; padding:28px; } }
+
+.contact-info h3{ font-size:1.5rem; margin-bottom:12px; }
+.contact-info p{ color:var(--muted); line-height:1.7; margin-bottom:22px; }
+.contact-email{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:'Baloo 2', sans-serif; font-weight:700;
+  color:#fff; font-size:0.95rem;
+  background: var(--pink);
+  padding:12px 22px; border-radius:100px; border:2.5px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+  transition: all 0.2s ease;
+}
+.contact-email:hover{ transform: translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+
+.form-group{ margin-bottom:16px; }
+.form-group label{ display:block; font-family:'Baloo 2', sans-serif; font-size:0.78rem; color:var(--muted); margin-bottom:8px; }
+.form-group input, .form-group textarea{
+  width:100%; background: rgba(255,255,255,0.06);
+  border:2.5px solid var(--ink); border-radius:12px;
+  padding:12px 16px; color: var(--text);
+  font-family:'Zen Maru Gothic', sans-serif; font-size:0.92rem;
+  transition: box-shadow 0.25s; resize:vertical;
+}
+.form-group input:focus, .form-group textarea:focus{ outline:none; box-shadow: 3px 3px 0 var(--cyan); }
+.form-status{ margin-top:12px; font-family:'Baloo 2', sans-serif; font-size:0.85rem; color: var(--cyan); min-height:1.2em; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{
+  text-align:center; padding:38px 6vw 50px; color: var(--muted);
+  font-family:'Baloo 2', sans-serif; font-size:0.85rem;
+  border-top:2px solid rgba(255,255,255,0.08);
+}
+footer span{ color: var(--pink); }
+
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+  outline:2px solid var(--cyan); outline-offset:3px;
+}
+/* ============================================================
+   NÚT NHẠC NỀN (floating music toggle)
+   ============================================================ */
+#music-toggle{
+  position:fixed; bottom:26px; right:26px; z-index:60;
+  width:56px; height:56px; border-radius:50%;
+  background: var(--grad-hero);
+  border:3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:#fff; font-size:1.2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#music-toggle:hover{ transform: translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+#music-toggle:active{ transform: translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+#music-toggle.playing i{ animation: discSpin 3s linear infinite; }
+@keyframes discSpin{ to{ transform: rotate(360deg); } }
+@media(max-width:600px){ #music-toggle{ bottom:18px; right:18px; width:48px; height:48px; font-size:1rem; } }
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+}#music-player{
+  position:fixed; bottom:26px; right:26px; z-index:60;
+  display:flex; align-items:center; gap:10px;
+}
+#prev-track, #next-track{
+  width:38px; height:38px; border-radius:50%;
+  background: var(--text); color: var(--ink);
+  border:2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:0.85rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#prev-track:hover, #next-track:hover{ transform: translate(-2px,-2px); box-shadow:5px 5px 0 var(--ink); }
+@media(max-width:600px){ #prev-track, #next-track{ width:32px; height:32px; font-size:0.7rem; } }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <i class="fa-solid fa-star loader-star"></i>
+  <div class="loader-text">Đang tải...</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<div class="stars">
+  <i class="fa-solid fa-star" style="top:8%; left:12%; font-size:10px;"></i>
+  <i class="fa-solid fa-star" style="top:18%; left:80%; font-size:8px; animation-delay:0.6s;"></i>
+  <i class="fa-solid fa-star" style="top:32%; left:60%; font-size:12px; animation-delay:1.2s;"></i>
+  <i class="fa-solid fa-star" style="top:55%; left:8%; font-size:9px; animation-delay:1.8s;"></i>
+  <i class="fa-solid fa-star" style="top:70%; left:88%; font-size:11px; animation-delay:0.9s;"></i>
+  <i class="fa-solid fa-star" style="top:85%; left:30%; font-size:8px; animation-delay:2.1s;"></i>
+</div>
+
+<nav id="side-nav">
+  <a href="#hero" class="active"><span>Trang chủ</span></a>
+  <a href="#about"><span>Giới thiệu</span></a>
+  <a href="#socials"><span>Liên kết</span></a>
+  <a href="#projects"><span>Dự án</span></a>
+  <a href="#contact"><span>Liên hệ</span></a>
+</nav>
+<!-- NÚT NHẠC NỀN: thay src bên dưới bằng file nhạc của bạn -->
+<audio id="bg-music" loop preload="none"></audio>
+<div id="music-player">
+  <button id="prev-track" aria-label="Bài trước"><i class="fa-solid fa-backward-step"></i></button>
+  <button id="music-toggle" aria-label="Bật/tắt nhạc nền"><i class="fa-solid fa-music"></i></button>
+  <button id="next-track" aria-label="Bài tiếp theo"><i class="fa-solid fa-forward-step"></i></button>
+</div>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="eyebrow-bubble"><i class="fa-solid fa-wand-magic-sparkles"></i>Chào mừng đến trang cá nhân</div>
+
+    <div class="avatar-wrap">
+      <div class="burst"></div>
+    
+      <!-- Thay bằng <img src="anh-cua-ban.jpg" alt="Tên bạn"> để dùng ảnh thật -->
+    <div class="avatar"><img src="avatar.jpg" alt="Ảnh của tôi"></div>
+    </div>
+
+    <div class="jp-sub">グエン・ズイ・トゥアン</div>
+    <h1 class="pop-text">Nguyễn Duy Tuấn</h1>
+    <div class="role">Tôi là <span id="typed-text"></span><span class="cursor">&nbsp;</span></div>
+
+    <div class="hero-cta">
+      <a href="#projects" class="btn primary"><i class="fa-solid fa-bolt"></i> Xem dự án</a>
+      <a href="#contact" class="btn"><i class="fa-solid fa-heart"></i> Liên hệ</a>
+    </div>
+
+    <div class="scroll-indicator"><i class="fa-solid fa-chevron-down"></i>Lướt xuống đi bé!</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-head reveal">
+      <span class="section-eyebrow">Character Info</span>
+      <h2>Đôi nét về tôi</h2>
+      <p>Chiều cao: <strong> ???. </strong></p>
+      <p>Cân nặng: <strong> ???. </strong></p>
+      <p>Giới tính: <strong> NAM. </strong></p>
+      <p>IQ: <strong> 0. </strong></p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text panel reveal">
+        <p>Tôi là: <strong>Con người. </strong></p>
+        <p>Hiện tại là <strong>sinh viên ĐẠI HỌC VĂN HIẾN.</strong></p>
+
+        <div class="skill-tags">
+          <span class="skill-tag">JavaScript</span>
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">UI/UX</span>
+          <span class="skill-tag">Figma</span>
+          <span class="skill-tag">Python</span>
+        </div>
+      </div>
+
+      <div class="skill-bars panel reveal">
+        <div class="skill-bar-item">
+          <div class="top"><span>⚔️ Frontend Development</span><span>92%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="92"></div></div>
+        </div>
+        <div class="skill-bar-item">
+          <div class="top"><span>🎨 UI / UX Design</span><span>50%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="85"></div></div>
+        </div>
+        <div class="skill-bar-item">
+          <div class="top"><span>🛠️ Backend Development</span><span>50%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="70"></div></div>
+        </div>
+        <div class="skill-bar-item">
+          <div class="top"><span>✨ Motion / Animation</span><span>50%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-width="78"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIALS -->
+  <section id="socials">
+    <div class="section-head center reveal">
+      <span class="section-eyebrow">Connect</span>
+      <h2>Tìm tôi ở đâu</h2>
+      <p>Bấm vào để mở liên kết ở tab mới.</p>
+    </div>
+
+    <div class="social-grid reveal">
+      <a class="social-card panel" style="--sc:#1877F2" href="https://www.facebook.com/Nguyen.Duy.Tuan.15012004/" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-facebook-f"></i><span>Facebook</span>
+      </a>
+      <a class="social-card panel" style="--sc:#25aab0" href="https://www.tiktok.com/@_dtuan.1501" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-tiktok"></i><span>TikTok</span>
+      </a>
+      <a class="social-card panel" style="--sc:#6e5494" href="https://github.com/nguyenduytuan204/portfolio" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-github"></i><span>GitHub</span>
+      </a>
+      <a class="social-card panel" style="--sc:#0068FF" href="https://zalo.me/0382064260" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-comment-dots"></i><span>Zalo</span>
+      </a>
+      <a class="social-card panel" style="--sc:#ffb100" href="https://locket.camera/links/pY6DYSRn4jYtTXKG8" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-camera"></i><span>Locket</span>
+      </a>
+      <a class="social-card panel" style="--sc:#E1306C" href="https://www.instagram.com/ngdytunwn/" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-instagram"></i><span>Instagram</span>
+      </a>
+      <a class="social-card panel" style="--sc:#FF0000" href="https://www.youtube.com/@tuannguyenduy241" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-youtube"></i><span>YouTube</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-head reveal">
+      <span class="section-eyebrow">Quests Cleared</span>
+      <h2>Dự án tiêu biểu</h2>
+      <p>Một vài "nhiệm vụ" tôi đã hoàn thành gần đây.</p>
+    </div>
+
+    <div class="project-grid">
+      <div class="project-card panel reveal">
+        <div class="project-thumb" style="--thumb: linear-gradient(135deg, var(--pink), var(--purple));"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div class="project-body">
+          <h3>Game</h3>
+          <p>Game 2D/3D được phát triển với Unity, tập trung vào trải nghiệm mượt mà và gameplay sáng tạo.</p>
+          <div class="project-tags"><span>Unity</span><span>C#</span><span>Blender</span></div>
+        </div>
+      </div>
+
+      <div class="project-card panel reveal">
+        <div class="project-thumb" style="--thumb: linear-gradient(135deg, var(--cyan), var(--purple));"><i class="fa-solid fa-comments"></i></div>
+        <div class="project-body">
+          <h3>Mobile</h3>
+          <p>Ứng dụng nhắn tin thời gian thực với trạng thái đang gõ, hiện diện online và mã hóa đầu cuối.</p>
+          <div class="project-tags"><span>Socket.io</span><span>Express</span><span>MongoDB</span></div>
+        </div>
+      </div>
+
+      <div class="project-card panel reveal">
+        <div class="project-thumb" style="--thumb: linear-gradient(135deg, var(--yellow), var(--pink));"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="project-body">
+          <h3>Web</h3>
+          <p>Dashboard phân tích dữ liệu, biến sự kiện thô thành báo cáo trực quan, dễ hiểu và tương tác.</p>
+          <div class="project-tags"><span>D3.js</span><span>TypeScript</span><span>Vite</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-head reveal">
+      <span class="section-eyebrow">Send a Message</span>
+      <h2>Cùng nhau tạo nên điều gì đó</h2>
+      <p>Có ý tưởng dự án, hay chỉ đơn giản muốn chào hỏi?</p>
+    </div>
+
+    <div class="contact-box panel reveal">
+      <div class="contact-info">
+        <h3>Gửi lời chào</h3>
+        <p>Giao lưu liên hệ là qua email!</p>
+        <a class="contact-email" href="mailto:nguyenduytuansage@gmail.com">
+          <i class="fa-solid fa-envelope"></i> nguyenduytuansage@gmail.com
+        </a>
+      </div>
+
+      <!-- QUAN TRỌNG: thay YOUR_FORM_ID bằng ID form Formspree thật của bạn (xem hướng dẫn bên dưới) -->
+      <form id="contact-form" action="https://formspree.io/f/xeebvyrk" method="POST" onsubmit="return handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">Họ tên</label>
+          <input type="text" id="name" name="name" required placeholder="Tên của bạn">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="ban@example.com">
+        </div>
+        <div class="form-group">
+          <label for="message">Lời nhắn</label>
+          <textarea id="message" name="message" rows="4" required placeholder="Kể tôi nghe về dự án của bạn..."></textarea>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%; justify-content:center;" id="submit-btn">
+          <i class="fa-solid fa-paper-plane"></i> Gửi lời nhắn
+        </button>
+        <div class="form-status" id="form-status"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>&copy; <span id="year"></span> NDT — Made with <span>♡</span> HTML, CSS &amp; JS</footer>
+
+</div>
+
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 650);
+});
+
+const roles = ['Frontend Developer', 'UI/UX Designer', 'Creative Coder', 'Sinh viên'];
+let roleIndex = 0, charIndex = 0, deleting = false;
+const typedEl = document.getElementById('typed-text');
+function typeLoop(){
+  const current = roles[roleIndex];
+  if(!deleting){
+    charIndex++;
+    typedEl.textContent = current.slice(0, charIndex);
+    if(charIndex === current.length){ deleting = true; setTimeout(typeLoop, 1500); return; }
+  } else {
+    charIndex--;
+    typedEl.textContent = current.slice(0, charIndex);
+    if(charIndex === 0){ deleting = false; roleIndex = (roleIndex + 1) % roles.length; }
+  }
+  setTimeout(typeLoop, deleting ? 45 : 90);
+}
+typeLoop();
+
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if(entry.isIntersecting){ entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+const bars = document.querySelectorAll('.bar-fill');
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if(entry.isIntersecting){ entry.target.style.width = entry.target.dataset.width + '%'; barObserver.unobserve(entry.target); } });
+}, { threshold: 0.4 });
+bars.forEach(b => barObserver.observe(b));
+
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('#side-nav a');
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector('#side-nav a[href="#' + entry.target.id + '"]');
+      if(active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.5 });
+sections.forEach(s => navObserver.observe(s));
+
+/* ============================================================
+   GỬI FORM QUA FORMSPREE (email thật)
+   Form sẽ POST dữ liệu tới action="https://formspree.io/f/YOUR_FORM_ID".
+   Nhớ thay YOUR_FORM_ID ở thẻ <form> phía trên bằng ID thật của bạn.
+   ============================================================ */
+async function handleSubmit(e){
+  e.preventDefault();
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('form-status');
+  const btn = document.getElementById('submit-btn');
+
+  // Nếu quên đổi YOUR_FORM_ID, báo lỗi rõ ràng thay vì gửi thất bại âm thầm
+  if(form.action.includes('YOUR_FORM_ID')){
+    status.textContent = '⚠️ Chưa cấu hình Formspree — xem hướng dẫn trong file.';
+    return false;
+  }
+
+  btn.disabled = true;
+  status.textContent = 'Đang gửi... (＾▽＾)';
+
+  try{
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if(response.ok){
+      status.textContent = '✓ Đã gửi thành công — cảm ơn bạn, tôi sẽ phản hồi sớm!';
+      form.reset();
+    } else {
+      status.textContent = '✗ Gửi thất bại, vui lòng thử lại hoặc dùng email trực tiếp.';
+    }
+  } catch(err){
+    status.textContent = '✗ Có lỗi mạng, vui lòng thử lại sau.';
+  } finally{
+    btn.disabled = false;
+  }
+  return false;
+}
+
+/* ============================================================
+   CÁNH HOA ANH ĐÀO RƠI (sakura petals) trên canvas nền
+   ============================================================ */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let petals = [];
+
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = document.documentElement.scrollHeight; }
+
+function initPetals(){
+  const count = Math.floor((window.innerWidth) / 22);
+  petals = Array.from({ length: count }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 8 + 6,
+    speed: Math.random() * 0.6 + 0.3,
+    sway: Math.random() * 1.2 + 0.4,
+    swayOffset: Math.random() * Math.PI * 2,
+    rotation: Math.random() * 360,
+    rotSpeed: (Math.random() - 0.5) * 1.2,
+    color: Math.random() > 0.5 ? 'rgba(255,150,200,0.55)' : 'rgba(200,150,255,0.45)'
+  }));
+}
+
+function drawPetal(p){
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate((p.rotation * Math.PI) / 180);
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p.size / 2, p.size, Math.PI / 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function animatePetals(t){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  petals.forEach(p => {
+    p.y += p.speed;
+    p.x += Math.sin(t / 1000 + p.swayOffset) * p.sway * 0.3;
+    p.rotation += p.rotSpeed;
+    if(p.y > canvas.height){ p.y = -10; p.x = Math.random() * canvas.width; }
+    drawPetal(p);
+  });
+  requestAnimationFrame(animatePetals);
+}
+
+resizeCanvas(); initPetals(); requestAnimationFrame(animatePetals);
+window.addEventListener('resize', () => { resizeCanvas(); initPetals(); });
+
+document.getElementById('year').textContent = new Date().getFullYear();
+/* ============================================================
+   PLAYLIST NHẠC NỀN — thêm/bớt bài hát trong mảng playlist bên dưới
+   ============================================================ */
+const playlist = [
+  { src: 'Tìm Em.mp3', title: 'Bài hát 1' },
+  { src: 'Buông.mp3', title: 'Bài hát 2' },
+  { src: 'Không Buông.mp3', title: 'Bài hát 3' }
+];
+let currentTrack = 0;
+
+const music = document.getElementById('bg-music');
+const musicBtn = document.getElementById('music-toggle');
+const musicIcon = musicBtn.querySelector('i');
+const prevBtn = document.getElementById('prev-track');
+const nextBtn = document.getElementById('next-track');
+
+function loadTrack(index, autoplay){
+  currentTrack = (index + playlist.length) % playlist.length;
+  music.src = playlist[currentTrack].src;
+  if(autoplay){
+    music.play().catch(() => {
+      alert('Không tìm thấy file: ' + playlist[currentTrack].src);
+    });
+  }
+}
+
+musicBtn.addEventListener('click', () => {
+  if(music.paused){
+    if(!music.src) loadTrack(currentTrack, false);
+    music.play().catch(() => alert('Chưa tìm thấy file nhạc. Kiểm tra tên file trong playlist.'));
+    musicIcon.classList.replace('fa-music', 'fa-pause');
+    musicBtn.classList.add('playing');
+  } else {
+    music.pause();
+    musicIcon.classList.replace('fa-pause', 'fa-music');
+    musicBtn.classList.remove('playing');
+  }
+});
+
+prevBtn.addEventListener('click', () => loadTrack(currentTrack - 1, !music.paused || musicBtn.classList.contains('playing')));
+nextBtn.addEventListener('click', () => loadTrack(currentTrack + 1, !music.paused || musicBtn.classList.contains('playing')));
+
+// Tự chuyển bài kế tiếp khi bài hiện tại phát xong
+music.addEventListener('ended', () => loadTrack(currentTrack + 1, true));
+</script>
+
+</body>
+</html>
